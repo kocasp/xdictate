@@ -16,10 +16,6 @@
   // ---------- the pointer stirs the picture ----------
   addEventListener('pointermove', (e) => { X.mouse = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; X.touched = true; }, { passive: true });
 
-  const negative = () => { const on = root.classList.toggle('neg'); X.inv = on ? 1 : 0; $('#invert').setAttribute('aria-pressed', on); };
-  $('#invert').addEventListener('click', negative);
-  addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'i' && !e.metaKey && !e.ctrlKey && !e.altKey) negative(); });
-
   // ---------- dictation: the vessels glow with the voice ----------
   // Every pair is what the program really writes for these words.
   const LINES = [
@@ -28,7 +24,7 @@
     ['torbiel o średnicy', 'dwanaście milimetrów', '12 mm'],
   ];
   const said = $('#said'), wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  let voice = 0, mic = null;
+  let voice = 0;
   const word = (text, cls = '') => { const s = document.createElement('span'); s.textContent = text; s.className = cls; said.append(s, ' '); return s; };
   const cap = (t) => t[0].toUpperCase() + t.slice(1);
   async function speak(text, num) {
@@ -47,22 +43,9 @@
     }
   })();
 
-  // ---------- the visitor's own voice; nothing is recorded or sent ----------
-  const btn = $('#mic'), note = $('#micnote');
-  const stop = () => { mic.stream.getTracks().forEach((t) => t.stop()); mic.ctx.close(); mic = null; note.textContent = ''; btn.setAttribute('aria-pressed', 'false'); };
-  btn.addEventListener('click', async () => {
-    if (mic) return stop();
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true }), ctx = new AudioContext(), an = ctx.createAnalyser(); an.fftSize = 1024;
-      ctx.createMediaStreamSource(stream).connect(an); mic = { stream, ctx, an, buf: new Float32Array(an.fftSize) }; note.textContent = 'Mów, a naczynia rozświetlą się w rytm głosu. Dźwięk zostaje w przeglądarce.'; btn.setAttribute('aria-pressed', 'true');
-    } catch { note.textContent = 'Przeglądarka nie dała dostępu do mikrofonu. Możesz go włączyć przy adresie strony.'; }
-  });
-
   let level = 0;
   (function tick() {
-    let goal;
-    if (mic) { mic.an.getFloatTimeDomainData(mic.buf); let s = 0; for (const v of mic.buf) s += v * v; goal = Math.min(1.25, Math.sqrt(s / mic.buf.length) * 9); }
-    else goal = X.still ? 0 : voice * (.7 + Math.random() * .3) * .7;
+    const goal = X.still ? 0 : voice * (.7 + Math.random() * .3) * .7;
     level += (goal - level) * (goal > level ? .5 : .16); X.level = level; root.style.setProperty('--level', level.toFixed(3)); requestAnimationFrame(tick);
   })();
 })();
