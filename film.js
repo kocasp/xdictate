@@ -1,36 +1,71 @@
 // The film: a flight in between the ribs (video/dive.mp4), then the beating heart for as long as the page is open
 // (video/beat.mp4, whose last frame is its first). Both were generated; nobody's scan is shown.
-// The pointer is the X-ray beam, the voice makes the contrast agent glow, the wheel flies back out and in again.
+// The picture is a liquid: the pointer stirs it (a small fluid simulation) and it settles again. The voice makes the contrast agent glow, the wheel flies back out and in again.
 (() => {
   const canvas = document.getElementById('film'), gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
   const X = window.XRay = { level: 0, inv: 0, mouse: [.35, -.1], still: matchMedia('(prefers-reduced-motion: reduce)').matches };
   if (!gl) { document.documentElement.classList.add('no-gl'); return; }
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, '#version 300 es\nprecision highp float;\n' + s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
-  const p = gl.createProgram();
-  gl.attachShader(p, sh(gl.VERTEX_SHADER, 'void main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0.,1.); }'));
-  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `
-    uniform sampler2D a, b; uniform vec4 box; uniform vec2 size, beam; uniform float mixed, inv, time, on, show, loud, unit, low; out vec4 o;
+  const VS = 'out vec2 q; void main(){ q=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(q*2.-1.,0.,1.); }';
+  const program = (fs) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
+  gl.bindVertexArray(gl.createVertexArray());
+
+  // ---------- the liquid: velocity, pressure and how far the picture has been carried; lengths are in window heights ----------
+  const fluid = !X.still && gl.getExtension('EXT_color_buffer_float') && (() => {
+    const N = 144, head = 'in vec2 q; out vec4 o; uniform sampler2D v, s; uniform vec2 px; uniform float asp, dt; ';
+    const seg = 'uniform vec4 seg; float near(vec2 p){ p.x*=asp; vec2 a=seg.xy, b=seg.zw-a; a.x*=asp; b.x*=asp; float h=clamp(dot(p-a,b)/max(dot(b,b),1e-7),0.,1.); vec2 d=p-a-b*h; return exp(-dot(d,d)/.0052); } ';
+    const P = {
+      carry: program(head + seg + 'uniform float fade, top; uniform vec2 push; void main(){ vec2 w=texture(v,q).xy; vec2 c=texture(s,q-dt*w/vec2(asp,1.)).xy*exp(-dt*fade); c+=push*near(q); float l=length(c); o=vec4(l>top?c*top/l:c,0.,1.); }'),
+      curl: program(head + 'float c(vec2 p){ return texture(v,p+vec2(px.x,0)).y-texture(v,p-vec2(px.x,0)).y-texture(v,p+vec2(0,px.y)).x+texture(v,p-vec2(0,px.y)).x; } void main(){ vec2 g=vec2(abs(c(q+vec2(0,px.y)))-abs(c(q-vec2(0,px.y))),abs(c(q-vec2(px.x,0)))-abs(c(q+vec2(px.x,0)))); o=vec4(texture(v,q).xy+g/(length(g)+1e-4)*c(q)*dt*11.,0.,1.); }'),
+      div: program(head + 'void main(){ o=vec4(.5*(texture(v,q+vec2(px.x,0)).x-texture(v,q-vec2(px.x,0)).x+texture(v,q+vec2(0,px.y)).y-texture(v,q-vec2(0,px.y)).y),0,0,1); }'),
+      press: program(head + 'void main(){ o=vec4((texture(s,q+vec2(px.x,0)).x+texture(s,q-vec2(px.x,0)).x+texture(s,q+vec2(0,px.y)).x+texture(s,q-vec2(0,px.y)).x-texture(v,q).x)*.25,0,0,1); }'),
+      free: program(head + 'void main(){ o=vec4(texture(v,q).xy-.5*vec2(texture(s,q+vec2(px.x,0)).x-texture(s,q-vec2(px.x,0)).x,texture(s,q+vec2(0,px.y)).x-texture(s,q-vec2(0,px.y)).x),0,1); }'),
+    };
+    let W = 0, H = N, T; const field = () => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, W, H, 0, gl.RGBA, gl.HALF_FLOAT, null);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); return { t, f }; };
+    const from = []; let asp = 1;
+    const run = (k, v, s, out, dt, more = {}) => { const { p, u } = P[k]; gl.useProgram(p); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, T[v].t); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, T[s].t);
+      gl.uniform1i(u.v, 2); gl.uniform1i(u.s, 3); gl.uniform2f(u.px, 1 / W, 1 / H); gl.uniform1f(u.asp, asp); gl.uniform1f(u.dt, dt); for (const n in more) gl['uniform' + more[n].length + 'f'](u[n], ...more[n]);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, T.spare.f); gl.drawArrays(gl.TRIANGLES, 0, 3); [T[out], T.spare] = [T.spare, T[out]]; };
+    return (dt, w, h, to) => {
+      asp = w / h; const need = Math.round(N * asp); if (need !== W) { if (T) for (const k in T) { gl.deleteTexture(T[k].t); gl.deleteFramebuffer(T[k].f); } W = need; T = { vel: field(), pre: field(), div: field(), off: field(), spare: field() }; }
+      const b = to || from, a = from.length ? from.slice() : b, dx = a.length ? (b[0] - a[0]) * asp : 0, dy = a.length ? b[1] - a[1] : 0, seg = a.length ? [a[0], a[1], b[0], b[1]] : [0, 0, 0, 0]; if (to) { from[0] = to[0]; from[1] = to[1]; }
+      gl.viewport(0, 0, W, H); const k = Math.min(1, dt * 26);
+      run('carry', 'vel', 'vel', 'vel', dt, { fade: [1.1], top: [2.6], push: [dx / dt * k, dy / dt * k], seg }); run('curl', 'vel', 'vel', 'vel', dt);
+      run('div', 'vel', 'vel', 'div', dt); for (let i = 0; i < 16; i++) run('press', 'div', 'pre', 'pre', dt); run('free', 'vel', 'pre', 'vel', dt);
+      run('carry', 'vel', 'off', 'off', dt, { fade: [1.9], top: [.16], push: [dx * .62, dy * .62], seg });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, T.off.t);
+    };
+  })();
+
+  // ---------- the picture ----------
+  const { p, u } = program(`
+    uniform sampler2D a, b, off; uniform vec4 box; uniform vec2 size; uniform float mixed, inv, time, show, loud, low; out vec4 o;
     float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
     vec3 pic(vec2 u){ u=clamp(u,.001,.999); return mix(texture(a,u).rgb,texture(b,u).rgb,mixed); }
     float grey(vec3 c){ return dot(c,vec3(.25,.6,.15)); }
-    void main(){
-      vec2 g=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y), u=(g-box.xy)/box.zw, t=vec2(4.5)/box.zw;
-      float d=length(g-beam)/unit, k=exp(-d*d*5.2)*on;
+    vec3 look(vec2 g, float lift, float grain){
+      vec2 u=(g-box.xy)/box.zw, t=vec2(4.5)/box.zw;
       float inside=smoothstep(-.001,.04,u.x)*step(u.x,1.)*step(0.,u.y)*(1.-smoothstep(low,1.,u.y));
       vec3 c=pic(u); float v=grey(c), soft=(grey(pic(u+t*vec2(1,0)))+grey(pic(u-t*vec2(1,0)))+grey(pic(u+t*vec2(0,1)))+grey(pic(u-t*vec2(0,1))))*.25;
       float amber=smoothstep(.05,.30,c.r-c.b)*inside;               // the contrast agent
-      float x=(max(v-.02,0.)+(v-soft)*(.25+k*.8))*inside*(.92+k*.55)+k*.010;
-      x*=smoothstep(show,show-.18,g.y/size.y); x+=exp(-abs(g.y/size.y-show)*90.)*.32*step(show,1.05);
+      float x=(max(v-.02,0.)+(v-soft)*(.35+lift))*inside*(1.+lift*.45);
       x*=mix(.45,1.,smoothstep(.30,.48,g.x/size.x+step(low,.99)));     // whatever passes behind the text stays dim
-      x+=(h(gl_FragCoord.xy+fract(time)*83.)-.5)*.03; x=clamp(x,0.,1.);
+      x*=smoothstep(show,show-.18,g.y/size.y); x=clamp(x+grain,0.,1.);
       float n=mix(x,1.-x*.94,inv);
-      vec3 q=mix(vec3(.018,.027,.038),vec3(.42,.49,.535),smoothstep(0.,.52,n)); q=mix(q,vec3(.955,.968,.96),smoothstep(.40,.98,n));
+      vec3 q=mix(vec3(.012,.016,.022),vec3(.43,.475,.51),smoothstep(0.,.52,n)); q=mix(q,vec3(.965,.972,.97),smoothstep(.40,.98,n));
       vec3 hot=mix(vec3(1.,.60,.14)*(.25+x*1.25)*(1.+loud*.9),mix(vec3(.93,.95,.93),vec3(.77,.07,.17),smoothstep(.0,.55,x*(1.+loud*.5))),inv);
-      o=vec4(mix(q,hot,amber*.9),1.); }`));
-  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-  gl.useProgram(p); gl.bindVertexArray(gl.createVertexArray());
-  const u = Object.fromEntries(['a', 'b', 'box', 'size', 'beam', 'mixed', 'inv', 'time', 'on', 'show', 'loud', 'unit', 'low'].map((n) => [n, gl.getUniformLocation(p, n)]));
-  gl.uniform1i(u.a, 0); gl.uniform1i(u.b, 1);
+      return mix(q,hot,amber*.9); }
+    void main(){
+      vec2 s=gl_FragCoord.xy/size, g=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y), d=texture(off,s).xy*vec2(1.,-1.)*size.y;
+      float m=length(d)/size.y, lift=smoothstep(.0,.10,m)*.9, grain=(h(gl_FragCoord.xy+fract(time)*83.)-.5)*.028;
+      vec3 c=look(g-d,lift,grain);
+      if(m>.0015){ c.r=look(g-d*1.08,lift,grain).r; c.b=look(g-d*.92,lift,grain).b; }   // the energies come apart where it is stirred
+      o=vec4(c,1.); }`);
+  gl.useProgram(p); gl.uniform1i(u.a, 0); gl.uniform1i(u.b, 1); gl.uniform1i(u.off, 2);
+  { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }
   const small = innerWidth <= 760 ? '-s' : '', tex = [0, 1].map((i) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255])); return t; });
@@ -51,7 +86,7 @@
     addEventListener('wheel', (e) => fly(e.deltaY), { passive: true });
   }
 
-  let last = performance.now(), loud = 0, inv = 0, on = 0; const at = [0.35, -.1];
+  let last = performance.now(), loud = 0, inv = 0; const at = [0, 0];
   function frame(now) {
     requestAnimationFrame(frame); if (document.hidden || !ready) return;
     const dt = Math.min(.05, (now - last) / 1000), t = (now - t0) / 1000; last = now; const ease = (k) => 1 - Math.exp(-dt * k);
@@ -61,12 +96,13 @@
       if (inside && beat.readyState > 1 && beat.currentTime > 0) put(1, beat);
       const goal = inside && beat.currentTime > 0 ? 1 : 0; mixed += Math.sign(goal - mixed) * Math.min(Math.abs(goal - mixed), dt * 2.6);
     }
-    loud += (Math.min(1, X.level * 1.15) - loud) * ease(14); inv += (X.inv - inv) * ease(9); on += (1 - on) * ease(1.2);
-    const idle = X.touched ? X.mouse : [.42 + Math.sin(t * .5) * .22, -.12 + Math.sin(t * .37) * .42]; for (const i of [0, 1]) at[i] += (idle[i] - at[i]) * ease(7);
+    loud += (Math.min(1, X.level * 1.15) - loud) * ease(14); inv += (X.inv - inv) * ease(9);
+    const to = X.touched ? X.mouse : [0, 0]; for (const i of [0, 1]) at[i] += (to[i] - at[i]) * ease(4);
+    if (fluid) fluid(Math.max(dt, .004), w, h, X.touched && [(X.mouse[0] + 1) / 2, (1 - X.mouse[1]) / 2]); gl.useProgram(p);
     const phone = innerWidth <= 760, z = 1.05 + loud * .006, bh = phone ? h * .43 : Math.max(h, w * 9 / 16) * z, bw = bh * 16 / 9, lx = X.still ? 0 : -at[0] * w * .014, ly = X.still ? 0 : -at[1] * h * .014;
     const x = phone ? w * 1.02 - bw : w - bw + (bw - w) * .5 * (bw < w * 1.2 ? 1 : 0), y = phone ? 0 : (h - bh) * .5;
-    gl.uniform4f(u.box, x + lx, y + ly, bw, bh); gl.uniform2f(u.size, w, h); gl.uniform2f(u.beam, (at[0] + 1) / 2 * w, (at[1] + 1) / 2 * h); gl.uniform1f(u.unit, h * .62); gl.uniform1f(u.low, phone ? .66 : .9999);
-    gl.uniform1f(u.mixed, mixed); gl.uniform1f(u.inv, inv); gl.uniform1f(u.time, X.still ? 0 : t); gl.uniform1f(u.on, X.still ? 0 : on); gl.uniform1f(u.loud, loud); gl.uniform1f(u.show, X.still ? 1.3 : Math.min(1.3, t * 1.4));
+    gl.uniform4f(u.box, x + lx, y + ly, bw, bh); gl.uniform2f(u.size, w, h); gl.uniform1f(u.low, phone ? .66 : .9999);
+    gl.uniform1f(u.mixed, mixed); gl.uniform1f(u.inv, inv); gl.uniform1f(u.time, X.still ? 0 : t); gl.uniform1f(u.loud, loud); gl.uniform1f(u.show, X.still ? 1.3 : Math.min(1.3, t * 1.4));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   requestAnimationFrame(frame);

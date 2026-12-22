@@ -4,7 +4,7 @@
   const $ = (s) => document.querySelector(s), root = document.documentElement, X = window.XRay || { mouse: [0, 0], still: true, level: 0 };
   if (DOWNLOAD) { $('#download').href = DOWNLOAD; $('#download').textContent = 'Pobierz xdictate'; $('#release').textContent = 'macOS i Windows'; }
 
-  // ---------- the pointer is the X-ray beam ----------
+  // ---------- the pointer stirs the picture ----------
   addEventListener('pointermove', (e) => { X.mouse = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; X.touched = true; }, { passive: true });
 
   const negative = () => { const on = root.classList.toggle('neg'); X.inv = on ? 1 : 0; $('#invert').setAttribute('aria-pressed', on); };
