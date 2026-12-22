@@ -8,7 +8,7 @@ Program na Windows i macOS, który zamienia mowę w gotowy tekst opisu badania.
 - [Wszystkie wydania](https://github.com/kocasp/xdictate/releases)
 
 - Cena: za darmo. Limit: 180 minut nagrań dziennie na użytkownika.
-- Systemy: Windows (64-bit) i macOS. Wersja 0.3.1 beta.
+- Systemy: Windows (64-bit) i macOS. Wersja 0.3.2 beta.
 - Język dyktowania: polski.
 - Działa z każdym programem, w którym można pisać: tekst trafia w miejsce kursora. Nie wymaga integracji z systemem szpitalnym.
 - Tekst pojawia się podczas mówienia, a po zakończeniu całe nagranie jest rozpoznawane jeszcze raz. Lekarz sprawdza i poprawia tekst przed wklejeniem.
