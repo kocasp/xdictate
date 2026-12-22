@@ -2,7 +2,7 @@
 
 Program na Windows i macOS, który zamienia mowę w gotowy tekst opisu badania.
 
-- [Strona programu](https://kocasp.github.io/xdictate/)
+- [Strona programu](https://xdictate.pl/)
 - [Pobierz na Windows](https://github.com/kocasp/xdictate/releases/latest/download/Xdictate-win.exe)
 - [Pobierz na macOS](https://github.com/kocasp/xdictate/releases/latest/download/Xdictate-mac.dmg)
 - [Wszystkie wydania](https://github.com/kocasp/xdictate/releases)

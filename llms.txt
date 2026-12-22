@@ -19,7 +19,7 @@ Xdictate is a free desktop dictation app for radiologists who report in Polish. 
 
 ## Linki
 
-- [Strona programu](https://kocasp.github.io/xdictate/)
+- [Strona programu](https://xdictate.pl/)
 - [Pobierz na Windows](https://github.com/kocasp/xdictate/releases/latest/download/Xdictate-win.exe)
 - [Pobierz na macOS](https://github.com/kocasp/xdictate/releases/latest/download/Xdictate-mac.dmg)
 - [Wszystkie wydania](https://github.com/kocasp/xdictate/releases)
