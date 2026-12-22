@@ -3,52 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>xdictate. Dyktowanie opisów radiologicznych po polsku</title>
-<meta name="description" content="Patrz na zdjęcie, nie na klawiaturę. Darmowy program, który zamienia mowę w opis badania. Po polsku.">
+<title>Xdictate. Dyktowanie opisów radiologicznych po polsku</title>
+<meta name="description" content="Darmowy program do dyktowania opisów radiologicznych po polsku. Na macOS i Windows.">
 <meta name="theme-color" content="#04080b">
-<meta property="og:title" content="xdictate">
-<meta property="og:description" content="Patrz na zdjęcie, nie na klawiaturę. Darmowe dyktowanie opisów radiologicznych po polsku.">
+<meta property="og:title" content="Xdictate">
+<meta property="og:description" content="Darmowy program do dyktowania opisów radiologicznych po polsku. Na macOS i Windows.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pl_PL">
 <meta property="og:url" content="https://kocasp.github.io/xdictate/">
-<meta property="og:image" content="https://kocasp.github.io/xdictate/og.jpg?6">
+<meta property="og:image" content="https://kocasp.github.io/xdictate/og.jpg?7">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'loading'</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="montserrat.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?10">
+<link rel="stylesheet" href="style.css?11">
 </head>
 <body>
-<div id="load" aria-hidden="true"><span class="mark"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><b>xdictate</b></span></div>
+<div id="load" aria-hidden="true"><span class="mark"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><b>Xdictate</b></span></div>
+<!-- The film: computed from a real CT, LIDC-IDRI-0066, The Cancer Imaging Archive, CC BY 3.0. Source and changes: video/README.md -->
 <canvas id="film" aria-hidden="true"></canvas>
 
 <header>
-  <span class="mark"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>xdictate</span>
+  <span class="mark"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Xdictate</span>
 </header>
 
 <main>
-  <h1>Patrz na zdjęcie,<br>nie na klawiaturę.</h1>
-  <p class="lead">Darmowy program do dyktowania opisów radiologicznych po polsku.</p>
+  <h1>Opisy radiologiczne<br>dyktowane po polsku.</h1>
+  <p class="lead">Darmowy program, który zamienia mowę w gotowy tekst opisu badania.</p>
 
   <div class="pill">
     <span id="mic" class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-    <div class="label"><p class="name">xdictate <span>słucha</span></p><p id="said" aria-hidden="true"></p></div>
+    <div class="label"><p class="name">Xdictate <span>słucha</span></p><p id="said" aria-hidden="true"></p></div>
     <p class="sr">Na przykład „guzek wielkości siedem na dziewięć milimetrów” zapisze jako „guzek wielkości 7 x 9 mm”.</p>
   </div>
 
   <ul>
     <li><b>Pisze tam, gdzie masz kursor.</b> W systemie szpitalnym, w Wordzie, w mailu.</li>
-    <li><b>Działa też bez internetu.</b> W trybie offline nagranie nie opuszcza komputera.</li>
   </ul>
 
   <div class="get">
-    <a id="download" href="https://github.com/kocasp/xdictate">Obserwuj premierę</a>
-    <span id="release">Wkrótce na macOS i&nbsp;Windows</span>
+    <a href="https://github.com/kocasp/xdictate/releases/latest/download/Xdictate-win.exe">Pobierz na Windows</a>
+    <a href="https://github.com/kocasp/xdictate/releases/latest/download/Xdictate-mac.dmg">Pobierz na macOS</a>
   </div>
+  <p class="version">Wersja 0.3.0 beta</p>
 </main>
 
-<footer>To edytor tekstu, nie wyrób medyczny. Przeczytaj opis, zanim go zatwierdzisz. W tle prawdziwa tomografia, <a href="https://github.com/kocasp/xdictate/blob/main/video/README.md">LIDC-IDRI, CC BY 3.0</a>.</footer>
-<script src="film.js?10"></script>
-<script src="page.js?9"></script>
+<section id="settings" aria-labelledby="settings-title">
+  <h2 id="settings-title">Ustawienia</h2>
+  <dl>
+    <div><dt>Wzory opisów</dt><dd>Wklej własne opisy. Znane zdania dostaną Twoją interpunkcję i Twój układ tekstu.</dd></div>
+    <div><dt>Preferowane słowa</dt><dd>Lista nazw i skrótów, które program ma rozpoznawać w pierwszej kolejności.</dd></div>
+    <div><dt>Dyktowana interpunkcja</dt><dd>Powiedz „kropka”, „przecinek” albo „nowa linia”, a program wstawi znak zamiast słowa.</dd></div>
+    <div><dt>Usuwanie cudzysłowów</dt><dd>Program może pomijać cudzysłowy w rozpoznanym tekście.</dd></div>
+    <div><dt>Podgląd podczas mówienia</dt><dd>Dwa modele do wyboru: Standard i Medical. Końcowy tekst zawsze powstaje z całego nagrania.</dd></div>
+    <div><dt>Język dyktowania</dt><dd>Domyślnie polski. Do wyboru jest też 12 innych języków i wykrywanie automatyczne.</dd></div>
+    <div><dt>Skróty klawiszowe</dt><dd>Własne skróty do rozpoczęcia i zakończenia nagrywania, wklejenia tekstu i wyczyszczenia okna.</dd></div>
+    <div><dt>Konto</dt><dd>Założysz je w programie: podaj e‑mail i hasło, a potem kliknij link w wiadomości.</dd></div>
+  </dl>
+  <h2>Pierwsze uruchomienie</h2>
+  <dl>
+    <div><dt>Windows</dt><dd>Jeśli pojawi się niebieskie okno ochrony, kliknij „Więcej informacji”, a potem „Uruchom mimo to”.</dd></div>
+    <div><dt>macOS</dt><dd>Jeśli system zablokuje program, otwórz Ustawienia systemowe → Prywatność i ochrona i kliknij „Otwórz mimo to”. Potem zezwól na mikrofon i włącz Xdictate na liście „Dostępność”.</dd></div>
+  </dl>
+</section>
+<script src="film.js?11"></script>
+<script src="page.js?10"></script>
 </body>
 </html>

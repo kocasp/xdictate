@@ -1,7 +1,7 @@
 // The film is a real chest: X-rays computed from an anonymous, openly licensed CT (video/README.md), so nothing in it is
 // invented. It opens among the vessels of the lung (video/dive.mp4), leaves between the ribs and then turns for as long as
 // the page is open (video/beat.mp4, which ends where it begins).
-// The picture is a liquid: the pointer stirs it (a small fluid simulation) and it settles again. The dictated words make the vessels glow, the wheel flies back out and in again.
+// The picture is a liquid: the pointer stirs it (a small fluid simulation) and it settles again. The dictated words make the vessels glow. It dims while the page is scrolled to the settings.
 (() => {
   const canvas = document.getElementById('film'), gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
   const X = window.XRay = { level: 0, mouse: [.35, -.1], still: matchMedia('(prefers-reduced-motion: reduce)').matches };
@@ -86,9 +86,6 @@
     const loaded = new Promise((ok) => { dive.oncanplaythrough = ok; setTimeout(ok, 5000); dive.load(); });
     Promise.all([loaded, new Promise((ok) => setTimeout(ok, 1100))]).then(() => { X.go(); return opened; }).then(() => dive.play()).then(() => { moving = true; mixed = 0; start(); }, fail); dive.onerror = beat.onerror = fail; setTimeout(() => { if (!moving) fail(); }, 10000);
     dive.onended = () => { inside = true; beat.play().catch(() => {}); };
-    // the wheel or a swipe flies out and back in
-    let back = 0; const fly = (dy) => { if (!inside || Math.abs(dy) < 8 || performance.now() - back < 1500) return; back = performance.now(); inside = false; dive.currentTime = 0; mixed = Math.min(mixed, .999); dive.play().catch(() => { inside = true; }); };
-    addEventListener('wheel', (e) => fly(e.deltaY), { passive: true });
   }
 
   let last = performance.now(), loud = 0; const at = [0, 0];
@@ -107,7 +104,7 @@
     const phone = innerWidth <= 760, z = 1.05 + loud * .006, bh = phone ? h * .43 : Math.max(h, w * 9 / 16) * z, bw = bh * 16 / 9, lx = X.still ? 0 : -at[0] * w * .014, ly = X.still ? 0 : -at[1] * h * .014;
     const x = phone ? w * 1.02 - bw : w - bw + (bw - w) * .5 * (bw < w * 1.2 ? 1 : 0), y = phone ? 0 : (h - bh) * .5;
     gl.uniform4f(u.box, x + lx, y + ly, bw, bh); gl.uniform2f(u.size, w, h); gl.uniform1f(u.low, phone ? .66 : .9999);
-    gl.uniform1f(u.mixed, mixed); gl.uniform1f(u.time, X.still ? 0 : t); gl.uniform1f(u.loud, loud); gl.uniform1f(u.show, X.still ? 1.3 : Math.min(1.3, t * 1.4));
+    gl.uniform1f(u.mixed, mixed); gl.uniform1f(u.time, X.still ? 0 : t); gl.uniform1f(u.loud, loud); gl.uniform1f(u.show, X.still ? 1.3 : Math.min(1.3, t * 1.4)); canvas.style.opacity = 1 - .82 * Math.min(1, scrollY / innerHeight * 1.5);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   requestAnimationFrame(frame);

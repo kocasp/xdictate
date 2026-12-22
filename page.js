@@ -1,8 +1,5 @@
 (() => {
-  // Set this to the installer page when the first version is out; the button and the text change by themselves.
-  const DOWNLOAD = '';
   const $ = (s) => document.querySelector(s), root = document.documentElement, X = window.XRay || { mouse: [0, 0], still: true, level: 0 };
-  if (DOWNLOAD) { $('#download').href = DOWNLOAD; $('#download').textContent = 'Pobierz xdictate'; $('#release').textContent = 'macOS i Windows'; }
 
   // ---------- the preloader: the wave settles, the name appears, then the page ----------
   const pause = (ms) => new Promise((r) => setTimeout(r, X.still ? 0 : ms));
