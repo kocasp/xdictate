@@ -8,14 +8,14 @@ Program na Windows i macOS, który zamienia mowę w gotowy tekst opisu badania.
 - [Wszystkie wydania](https://github.com/kocasp/xdictate/releases)
 
 - Cena: za darmo. Limit: 180 minut nagrań dziennie na użytkownika.
-- Systemy: Windows (64-bit) i macOS. Wersja 0.3.2 beta.
+- Systemy: Windows (64-bit) i macOS. Wersja 0.3.3 beta.
 - Język dyktowania: polski.
 - Działa z każdym programem, w którym można pisać: tekst trafia w miejsce kursora. Nie wymaga integracji z systemem szpitalnym.
 - Tekst pojawia się podczas mówienia, a po zakończeniu całe nagranie jest rozpoznawane jeszcze raz. Lekarz sprawdza i poprawia tekst przed wklejeniem.
 - Wymiary zapisuje cyframi: „siedem na dziewięć milimetrów” to „7 x 9 mm”.
 - Własne wzory opisów: znane zdania dostają interpunkcję i układ z opisów użytkownika.
 - Własne preferowane słowa, dyktowana interpunkcja („nowa linia”, „dwukropek”) i własne skróty klawiszowe.
-- Wymaga internetu i bezpłatnego konta zakładanego w programie. Mowę rozpoznaje ElevenLabs. Nagrania, teksty i poprawki są zapisywane na serwerze w Warszawie i służą do ulepszania rozpoznawania. Nie należy dyktować danych pozwalających rozpoznać pacjenta.
+- Wymaga internetu i bezpłatnego konta zakładanego w programie. Mowę rozpoznaje ElevenLabs. Nagrania, teksty i poprawki są zapisywane na serwerze w Warszawie i służą do ulepszania rozpoznawania. Program zgłasza też swoje błędy, bez podyktowanego tekstu. Nie należy dyktować danych pozwalających rozpoznać pacjenta.
 - To edytor tekstu, nie wyrób medyczny.
 
 ## O tym repozytorium
