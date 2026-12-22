@@ -40,9 +40,25 @@
     }
   })();
 
+  // ---------- the end of the page: the last sentence is dictated, and the chest lights up with it ----------
+  const start = $('#start'), title = $('.big h2'), os = /Android|iPhone|iPad|Mobile/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1 ? 'phone' : /Mac/.test(navigator.platform) ? 'mac' : 'win';
+  const hint = (name) => { for (const p of start.querySelectorAll('.hints p')) p.classList.toggle('now', p.dataset.os === name); }; hint(os);
+  for (const a of start.querySelectorAll('.go')) { a.classList.toggle('other', os !== 'phone' && a.dataset.os !== os); if (os !== 'phone') { for (const e of ['pointerenter', 'focus']) a.addEventListener(e, () => hint(a.dataset.os)); for (const e of ['pointerleave', 'blur']) a.addEventListener(e, () => hint(os)); } }
+  let last = null; // the voice at the end of the page; null elsewhere
+  if (!X.still) {
+    const words = title.textContent.split(' ').map((w) => Object.assign(document.createElement('span'), { textContent: w })); title.replaceChildren(...words.flatMap((w, i) => i ? [' ', w] : [w]));
+    let turn = 0;
+    new IntersectionObserver(async ([e]) => {
+      const id = ++turn; if (!e.isIntersecting) { last = null; words.forEach((w) => w.classList.remove('on')); return; }
+      last = 0; await wait(350);
+      for (const w of words) { if (id !== turn) return; last = .75 + Math.random() * .25; await wait(150 + w.textContent.length * 38); if (id !== turn) return; w.classList.add('on'); last = .2; await wait(70); }
+      while (id === turn) { last = .28; await wait(900); if (id !== turn) return; last = .08; await wait(900); } // it goes on breathing
+    }, { threshold: .55 }).observe(start);
+  }
+
   let level = 0;
   (function tick() {
-    const goal = X.still ? 0 : voice * (.7 + Math.random() * .3) * .7;
+    const goal = X.still ? 0 : (last ?? voice) * (.7 + Math.random() * .3) * .7;
     level += (goal - level) * (goal > level ? .5 : .16); X.level = level; root.style.setProperty('--level', level.toFixed(3)); requestAnimationFrame(tick);
   })();
 })();
