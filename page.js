@@ -4,6 +4,14 @@
   const $ = (s) => document.querySelector(s), root = document.documentElement, X = window.XRay || { mouse: [0, 0], still: true, level: 0 };
   if (DOWNLOAD) { $('#download').href = DOWNLOAD; $('#download').textContent = 'Pobierz xdictate'; $('#release').textContent = 'macOS i Windows'; }
 
+  // ---------- the preloader: the logo flies to its place ----------
+  const shown = (X.ready || Promise.resolve()).then(() => {
+    const big = $('#load .wave'), small = $('.mark .wave').getBoundingClientRect();
+    root.classList.replace('loading', 'leaving');
+    big.style.transform = `translate(${small.left + small.width / 2 - innerWidth / 2}px, ${small.top + small.height / 2 - innerHeight / 2}px)`;
+    setTimeout(() => root.classList.remove('leaving'), X.still ? 0 : 820);
+  });
+
   // ---------- the pointer stirs the picture ----------
   addEventListener('pointermove', (e) => { X.mouse = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; X.touched = true; }, { passive: true });
 
@@ -29,7 +37,7 @@
   }
   (async () => {
     if (X.still) { word(cap(LINES[0][0]), 'on'); word(LINES[0][2], 'got'); return; }
-    await wait(1400);
+    await shown; await wait(1400);
     for (let i = 0; ; i = (i + 1) % LINES.length) {
       const [start, spoken, written] = LINES[i]; said.textContent = ''; await wait(300);
       await speak(cap(start)); const n = await speak(spoken, true); voice = 0; await wait(500);

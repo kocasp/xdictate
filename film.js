@@ -5,7 +5,8 @@
 (() => {
   const canvas = document.getElementById('film'), gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
   const X = window.XRay = { level: 0, inv: 0, mouse: [.35, -.1], still: matchMedia('(prefers-reduced-motion: reduce)').matches };
-  if (!gl) { document.documentElement.classList.add('no-gl'); return; }
+  X.ready = new Promise((ok) => { X.go = ok; });
+  if (!gl) { X.go(); document.documentElement.classList.add('no-gl'); return; }
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, '#version 300 es\nprecision highp float;\n' + s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
   const VS = 'out vec2 q; void main(){ q=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(q*2.-1.,0.,1.); }';
   const program = (fs) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
@@ -77,10 +78,12 @@
   let ready = false, t0 = 0, moving = false, inside = false, mixed = 0;
   const poster = new Image(); poster.src = 'video/beat.webp?2';
   poster.onload = () => { if (!moving) { put(1, poster); mixed = 1; if (X.still || failed) start(); } };
-  const start = () => { if (!ready) { ready = true; t0 = performance.now(); } };
+  const start = () => { if (!ready) { ready = true; t0 = performance.now(); X.go(); } };
   let failed = false; const dive = clip('dive', false), beat = clip('beat', true), fail = () => { failed = true; if (!moving && poster.complete) { mixed = 1; start(); } };
   if (!X.still) {
-    dive.play().then(() => { moving = true; mixed = 0; start(); }, fail); dive.onerror = beat.onerror = fail; setTimeout(() => { if (!moving) fail(); }, 6000);
+    // begin when the opening can run without a stop, and give the logo a moment
+    const loaded = new Promise((ok) => { dive.oncanplaythrough = ok; setTimeout(ok, 5000); dive.load(); });
+    Promise.all([loaded, new Promise((ok) => setTimeout(ok, 1100))]).then(() => dive.play()).then(() => { moving = true; mixed = 0; start(); }, fail); dive.onerror = beat.onerror = fail; setTimeout(() => { if (!moving) fail(); }, 7500);
     dive.onended = () => { inside = true; beat.play().catch(() => {}); };
     // the wheel or a swipe flies out and back in
     let back = 0; const fly = (dy) => { if (!inside || Math.abs(dy) < 8 || performance.now() - back < 1500) return; back = performance.now(); inside = false; dive.currentTime = 0; mixed = Math.min(mixed, .999); dive.play().catch(() => { inside = true; }); };
