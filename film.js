@@ -92,7 +92,7 @@
   let last = performance.now(), loud = 0, gone = -1; const at = [0, 0];
   function frame(now) {
     requestAnimationFrame(frame); if (document.hidden || !ready) return;
-    const s = Math.min(1, scrollY / innerHeight), away = s * s * (3 - 2 * s), e = Math.min(1, Math.max(0, 1.15 - finale.getBoundingClientRect().top / innerHeight)), end = e * e * (3 - 2 * e); // the end of the page: the whole chest, in the middle, lit
+    const s = Math.min(1, scrollY / innerHeight), away = s * s * (3 - 2 * s), e = Math.min(1, Math.max(0, (1.1 - finale.getBoundingClientRect().top / innerHeight) * 1.5)), end = e * e * (3 - 2 * e); // the end of the page: the whole chest, in the middle, lit
     if (away + end !== gone) { gone = away + end; canvas.style.opacity = 1 - .56 * away + .46 * end; document.body.style.setProperty('--away', away); }
     const dt = Math.min(.05, (now - last) / 1000), t = (now - t0) / 1000; last = now; const ease = (k) => 1 - Math.exp(-dt * k);
     const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(innerWidth * d), h = Math.round(innerHeight * d); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }

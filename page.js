@@ -50,10 +50,10 @@
     let turn = 0;
     new IntersectionObserver(async ([e]) => {
       const id = ++turn; if (!e.isIntersecting) { last = null; words.forEach((w) => w.classList.remove('on')); return; }
-      last = 0; await wait(350);
-      for (const w of words) { if (id !== turn) return; last = .75 + Math.random() * .25; await wait(150 + w.textContent.length * 38); if (id !== turn) return; w.classList.add('on'); last = .2; await wait(70); }
+      last = 0; await wait(60);
+      for (const w of words) { if (id !== turn) return; last = .75 + Math.random() * .25; await wait(70 + w.textContent.length * 17); if (id !== turn) return; w.classList.add('on'); last = .2; await wait(30); }
       while (id === turn) { last = .28; await wait(900); if (id !== turn) return; last = .08; await wait(900); } // it goes on breathing
-    }, { threshold: .55 }).observe(start);
+    }, { threshold: .42 }).observe(start);
   }
 
   let level = 0;
