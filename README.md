@@ -6,4 +6,4 @@ Bez bibliotek i bez budowania. `film.js` rysuje w WebGL2 dwa wygenerowane filmy 
 
 Gdy będzie instalator, wpisz jego adres w `DOWNLOAD` na początku `page.js`.
 
-Krój pisma: [Anybody](https://github.com/google/fonts/tree/main/ofl/anybody), licencja OFL (`OFL.txt`).
+Krój pisma: [Barlow](https://github.com/google/fonts/tree/main/ofl/barlow), licencja OFL (`OFL.txt`).
