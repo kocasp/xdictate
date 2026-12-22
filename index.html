@@ -11,20 +11,20 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pl_PL">
 <meta property="og:url" content="https://kocasp.github.io/xdictate/">
-<meta property="og:image" content="https://kocasp.github.io/xdictate/og.jpg?7">
+<meta property="og:image" content="https://kocasp.github.io/xdictate/og.jpg?8">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className = 'loading'</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="montserrat.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?11">
+<link rel="stylesheet" href="style.css?12">
 </head>
 <body>
-<div id="load" aria-hidden="true"><span class="mark"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><b>Xdictate</b></span></div>
+<div id="load" aria-hidden="true"><span class="mark"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><b>xdictate</b></span></div>
 <!-- The film: computed from a real CT, LIDC-IDRI-0066, The Cancer Imaging Archive, CC BY 3.0. Source and changes: video/README.md -->
 <canvas id="film" aria-hidden="true"></canvas>
 
 <header>
-  <span class="mark"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Xdictate</span>
+  <span class="mark"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>xdictate</span>
 </header>
 
 <main>
@@ -33,7 +33,7 @@
 
   <div class="pill">
     <span id="mic" class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-    <div class="label"><p class="name">Xdictate <span>słucha</span></p><p id="said" aria-hidden="true"></p></div>
+    <div class="label"><p class="name">xdictate <span>słucha</span></p><p id="said" aria-hidden="true"></p></div>
     <p class="sr">Na przykład „guzek wielkości siedem na dziewięć milimetrów” zapisze jako „guzek wielkości 7 x 9 mm”.</p>
   </div>
 
@@ -42,31 +42,91 @@
   </ul>
 
   <div class="get">
-    <a href="https://github.com/kocasp/xdictate/releases/latest/download/Xdictate-win.exe">Pobierz na Windows</a>
-    <a href="https://github.com/kocasp/xdictate/releases/latest/download/Xdictate-mac.dmg">Pobierz na macOS</a>
+    <a class="go" href="https://github.com/kocasp/xdictate/releases/latest/download/Xdictate-win.exe">Pobierz na Windows</a>
+    <a class="go" href="https://github.com/kocasp/xdictate/releases/latest/download/Xdictate-mac.dmg">Pobierz na macOS</a>
   </div>
-  <p class="version">Wersja 0.3.0 beta</p>
+  <p class="version">Wersja 0.3.1 beta</p>
 </main>
 
-<section id="settings" aria-labelledby="settings-title">
-  <h2 id="settings-title">Ustawienia</h2>
-  <dl>
-    <div><dt>Wzory opisów</dt><dd>Wklej własne opisy. Znane zdania dostaną Twoją interpunkcję i Twój układ tekstu.</dd></div>
-    <div><dt>Preferowane słowa</dt><dd>Lista nazw i skrótów, które program ma rozpoznawać w pierwszej kolejności.</dd></div>
-    <div><dt>Dyktowana interpunkcja</dt><dd>Powiedz „kropka”, „przecinek” albo „nowa linia”, a program wstawi znak zamiast słowa.</dd></div>
-    <div><dt>Usuwanie cudzysłowów</dt><dd>Program może pomijać cudzysłowy w rozpoznanym tekście.</dd></div>
-    <div><dt>Podgląd podczas mówienia</dt><dd>Dwa modele do wyboru: Standard i Medical. Końcowy tekst zawsze powstaje z całego nagrania.</dd></div>
-    <div><dt>Język dyktowania</dt><dd>Domyślnie polski. Do wyboru jest też 12 innych języków i wykrywanie automatyczne.</dd></div>
-    <div><dt>Skróty klawiszowe</dt><dd>Własne skróty do rozpoczęcia i zakończenia nagrywania, wklejenia tekstu i wyczyszczenia okna.</dd></div>
-    <div><dt>Konto</dt><dd>Założysz je w programie: podaj e‑mail i hasło, a potem kliknij link w wiadomości.</dd></div>
-  </dl>
-  <h2>Pierwsze uruchomienie</h2>
-  <dl>
-    <div><dt>Windows</dt><dd>Jeśli pojawi się niebieskie okno ochrony, kliknij „Więcej informacji”, a potem „Uruchom mimo to”.</dd></div>
-    <div><dt>macOS</dt><dd>Jeśli system zablokuje program, otwórz Ustawienia systemowe → Prywatność i ochrona i kliknij „Otwórz mimo to”. Potem zezwól na mikrofon i włącz Xdictate na liście „Dostępność”.</dd></div>
-  </dl>
+<section id="tour" aria-label="Jak działa program">
+  <div class="steps">
+    <article data-scene="speak">
+      <h2>Mówisz, program pisze.</h2>
+      <p>Naciśnij skrót w dowolnym programie i dyktuj. Tekst pojawia się od razu, zdanie po zdaniu.</p>
+      <p class="keys"><kbd data-mac="⌘">Ctrl</kbd><kbd data-mac="⇧">Shift</kbd><kbd>Spacja</kbd></p>
+    </article>
+    <article data-scene="review">
+      <h2>Sprawdzasz i poprawiasz.</h2>
+      <p>Po zakończeniu całe nagranie jest rozpoznawane jeszcze raz. Wymiary są zapisane cyframi, a każde zdanie stoi w osobnym wierszu. Zanim tekst trafi do opisu, możesz w nim zmienić wszystko.</p>
+    </article>
+    <article data-scene="insert">
+      <h2>Wklejasz do swojego systemu.</h2>
+      <p>Jeden skrót i opis jest tam, gdzie masz kursor. Niczego nie trzeba integrować.</p>
+      <p class="keys"><kbd data-mac="⌘">Ctrl</kbd><kbd>Enter</kbd></p>
+    </article>
+    <article data-scene="templates">
+      <h2>Pisze w Twoim stylu.</h2>
+      <p>Wklej do ustawień kilka własnych opisów. Gdy podyktujesz znane zdania, dostaną Twoją interpunkcję i Twój układ.</p>
+    </article>
+    <article data-scene="words">
+      <h2>Zna Twoje słowa.</h2>
+      <p>Dopisz nazwy i skróty, których używasz najczęściej. Program wybierze je, gdy nie będzie pewien, co słyszy.</p>
+    </article>
+    <article data-scene="signs">
+      <h2>Słucha poleceń.</h2>
+      <p>Powiedz „nowa linia”, „dwukropek” albo „nowy akapit”, a zamiast słów pojawi się znak. Możesz to wyłączyć. Osobny przełącznik usuwa zbędne cudzysłowy.</p>
+    </article>
+    <article data-scene="shortcuts">
+      <h2>Ma Twoje skróty.</h2>
+      <p>Rozpoczęcie i zakończenie nagrywania, wklejenie i wyczyszczenie tekstu: każdą z tych czynności przypiszesz do własnych klawiszy.</p>
+    </article>
+  </div>
+
+  <div class="stage" aria-hidden="true"><div class="set">
+    <div class="doc">
+      <div class="doc-bar"><i></i><i></i><i></i><span>System szpitalny</span></div>
+      <div class="doc-body"><p class="doc-row"><span>Badanie</span>TK klatki piersiowej</p><p class="doc-label">Opis badania</p><div class="doc-text"><span id="landed"></span><i class="caret"></i></div></div>
+    </div>
+    <div class="app">
+      <div class="bar" data-state="idle"><span class="orb wave"><i></i><i></i><i></i><i></i><i></i></span><div class="label"><p class="name">xdictate</p><p id="status"></p></div><svg viewBox="0 0 16 16"><path d="M2 5h6M12.5 5H14M2 11h1.500M8 11h6"/><circle cx="10.300" cy="5" r="2"/><circle cx="5.700" cy="11" r="2"/></svg><svg viewBox="0 0 16 16"><path d="M4 8.500h8"/></svg><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></div>
+      <div class="panel"><div id="draft"></div><div class="actions"><span>Odrzuć</span><b id="paste">Wklej w miejsce kursora</b></div></div>
+    </div>
+    <div class="prefs"><div class="prefs-in">
+      <p class="prefs-name">xdictate</p>
+      <h3>Rozpoznawanie mowy</h3>
+      <div class="card">
+        <div class="f"><p>Podgląd podczas mówienia</p><div class="field">Standard</div></div>
+        <div class="f" data-for="words"><p>Preferowane słowa</p><div class="field area" id="words"></div></div>
+      </div>
+      <h3>Tekst</h3>
+      <div class="card">
+        <div class="f sw" data-for="signs"><p>Dyktowana interpunkcja</p><i class="switch" id="sw1"></i></div>
+        <div class="f sw" data-for="signs"><p>Usuwaj cudzysłowy</p><i class="switch" id="sw2"></i></div>
+        <div class="f" data-for="templates"><p>Wzory opisów</p><div class="field area tall" id="templates"></div></div>
+      </div>
+      <h3>Skróty klawiszowe</h3>
+      <div class="card" data-for="shortcuts">
+        <div class="f key"><p>Rozpocznij nagrywanie</p><div class="field" data-key="Ctrl + Shift + Spacja" data-mac="⌘ ⇧ Spacja"></div></div>
+        <div class="f key"><p>Zakończ nagrywanie</p><div class="field" data-key="Ctrl + Shift + Spacja" data-mac="⌘ ⇧ Spacja"></div></div>
+        <div class="f key"><p>Wklej w miejsce kursora</p><div class="field" data-key="Ctrl + Enter" data-mac="⌘ Enter"></div></div>
+        <div class="f key"><p>Wyczyść okno tekstowe</p><div class="field" data-key="Ctrl + Shift + Backspace" data-mac="⌘ ⇧ Backspace"></div></div>
+      </div>
+    </div></div>
+    <div class="heard"><p class="spoken"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><span id="spoken"></span></p><p id="written"></p></div>
+  </div></div>
 </section>
-<script src="film.js?11"></script>
-<script src="page.js?10"></script>
+
+<section id="start">
+  <h2>Pobierz i podyktuj pierwszy opis.</h2>
+  <div class="two">
+    <div><a class="go" href="https://github.com/kocasp/xdictate/releases/latest/download/Xdictate-win.exe">Pobierz na Windows</a>
+      <p>Jeśli pojawi się niebieskie okno ochrony, kliknij „Więcej informacji”, a&nbsp;potem „Uruchom mimo to”.</p></div>
+    <div><a class="go" href="https://github.com/kocasp/xdictate/releases/latest/download/Xdictate-mac.dmg">Pobierz na macOS</a>
+      <p>Jeśli system zablokuje program, otwórz Ustawienia systemowe, Prywatność i&nbsp;ochrona, i&nbsp;kliknij „Otwórz mimo to”. Potem zezwól na mikrofon i&nbsp;włącz Xdictate na liście „Dostępność”.</p></div>
+  </div>
+</section>
+<script src="film.js?12"></script>
+<script src="page.js?11"></script>
+<script src="tour.js?2"></script>
 </body>
 </html>
