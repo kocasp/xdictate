@@ -1,0 +1,25 @@
+# Xdictate
+
+> Darmowy program do dyktowania opisów radiologicznych po polsku, na Windows i macOS.
+
+- Cena: za darmo. Limit: 180 minut nagrań dziennie na użytkownika.
+- Systemy: Windows (64-bit) i macOS. Wersja 0.3.1 beta.
+- Język dyktowania: polski.
+- Działa z każdym programem, w którym można pisać: tekst trafia w miejsce kursora. Nie wymaga integracji z systemem szpitalnym.
+- Tekst pojawia się podczas mówienia, a po zakończeniu całe nagranie jest rozpoznawane jeszcze raz. Lekarz sprawdza i poprawia tekst przed wklejeniem.
+- Wymiary zapisuje cyframi: „siedem na dziewięć milimetrów” to „7 x 9 mm”.
+- Własne wzory opisów: znane zdania dostają interpunkcję i układ z opisów użytkownika.
+- Własne preferowane słowa, dyktowana interpunkcja („nowa linia”, „dwukropek”) i własne skróty klawiszowe.
+- Wymaga internetu i bezpłatnego konta zakładanego w programie. Mowę rozpoznaje ElevenLabs. Nagrania, teksty i poprawki są zapisywane na serwerze w Warszawie i służą do ulepszania rozpoznawania. Nie należy dyktować danych pozwalających rozpoznać pacjenta.
+- To edytor tekstu, nie wyrób medyczny.
+
+## In English
+
+Xdictate is a free desktop dictation app for radiologists who report in Polish. It runs on Windows and macOS, types at the cursor in any application (RIS/HIS, Word, e-mail), writes measurements as digits, and follows the punctuation and layout of the user's own report templates. It supports Polish only, needs an internet connection and a free account, is limited to 180 minutes of recording a day, and is in beta. Speech is recognised by ElevenLabs; recordings and corrections are stored on a server in Warsaw and used to improve recognition, so data identifying a patient must not be dictated. It is a text editor, not a medical device.
+
+## Linki
+
+- [Strona programu](https://kocasp.github.io/xdictate/)
+- [Pobierz na Windows](https://github.com/kocasp/xdictate/releases/latest/download/Xdictate-win.exe)
+- [Pobierz na macOS](https://github.com/kocasp/xdictate/releases/latest/download/Xdictate-mac.dmg)
+- [Wszystkie wydania](https://github.com/kocasp/xdictate/releases)
