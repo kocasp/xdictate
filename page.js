@@ -4,12 +4,13 @@
   const $ = (s) => document.querySelector(s), root = document.documentElement, X = window.XRay || { mouse: [0, 0], still: true, level: 0 };
   if (DOWNLOAD) { $('#download').href = DOWNLOAD; $('#download').textContent = 'Pobierz xdictate'; $('#release').textContent = 'macOS i Windows'; }
 
-  // ---------- the preloader: the logo flies to its place ----------
-  const shown = (X.ready || Promise.resolve()).then(() => {
-    const big = $('#load .wave'), small = $('.mark .wave').getBoundingClientRect();
-    root.classList.replace('loading', 'leaving');
-    big.style.transform = `translate(${small.left + small.width / 2 - innerWidth / 2}px, ${small.top + small.height / 2 - innerHeight / 2}px)`;
-    setTimeout(() => root.classList.remove('leaving'), X.still ? 0 : 820);
+  // ---------- the preloader: the wave settles, the name appears, then the page ----------
+  const pause = (ms) => new Promise((r) => setTimeout(r, X.still ? 0 : ms));
+  const shown = (X.ready || Promise.resolve()).then(async () => {
+    const bars = [...document.querySelectorAll('#load i')], now = bars.map((b) => getComputedStyle(b).height);
+    bars.forEach((b, i) => { b.style.animation = 'none'; b.style.height = now[i]; }); bars[0].offsetHeight; bars.forEach((b) => { b.style.height = ''; });
+    root.classList.add('whole'); await pause(1500);
+    X.open?.(); root.classList.replace('loading', 'leaving'); pause(750).then(() => root.classList.remove('leaving', 'whole'));
   });
 
   // ---------- the pointer stirs the picture ----------

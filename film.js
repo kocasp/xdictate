@@ -5,7 +5,8 @@
 (() => {
   const canvas = document.getElementById('film'), gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
   const X = window.XRay = { level: 0, inv: 0, mouse: [.35, -.1], still: matchMedia('(prefers-reduced-motion: reduce)').matches };
-  X.ready = new Promise((ok) => { X.go = ok; });
+  X.ready = new Promise((ok) => { X.go = ok; }); // the film can run; page.js then calls X.open()
+  const opened = new Promise((ok) => { X.open = ok; });
   if (!gl) { X.go(); document.documentElement.classList.add('no-gl'); return; }
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, '#version 300 es\nprecision highp float;\n' + s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
   const VS = 'out vec2 q; void main(){ q=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(q*2.-1.,0.,1.); }';
@@ -72,7 +73,7 @@
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255])); return t; });
   const put = (i, src) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); };
-  const clip = (name, loop) => Object.assign(document.createElement('video'), { muted: true, playsInline: true, loop, preload: 'auto', src: `video/${name}${small}.mp4?2` });
+  const clip = (name, loop) => Object.assign(document.createElement('video'), { muted: true, playsInline: true, loop, preload: 'auto', src: `video/${name}${small}.mp4?3` });
 
   // The still picture is there at once, also when a browser will not play the films (data or power saving).
   let ready = false, t0 = 0, moving = false, inside = false, mixed = 0;
@@ -83,7 +84,7 @@
   if (!X.still) {
     // begin when the opening can run without a stop, and give the logo a moment
     const loaded = new Promise((ok) => { dive.oncanplaythrough = ok; setTimeout(ok, 5000); dive.load(); });
-    Promise.all([loaded, new Promise((ok) => setTimeout(ok, 1100))]).then(() => dive.play()).then(() => { moving = true; mixed = 0; start(); }, fail); dive.onerror = beat.onerror = fail; setTimeout(() => { if (!moving) fail(); }, 7500);
+    Promise.all([loaded, new Promise((ok) => setTimeout(ok, 1100))]).then(() => { X.go(); return opened; }).then(() => dive.play()).then(() => { moving = true; mixed = 0; start(); }, fail); dive.onerror = beat.onerror = fail; setTimeout(() => { if (!moving) fail(); }, 10000);
     dive.onended = () => { inside = true; beat.play().catch(() => {}); };
     // the wheel or a swipe flies out and back in
     let back = 0; const fly = (dy) => { if (!inside || Math.abs(dy) < 8 || performance.now() - back < 1500) return; back = performance.now(); inside = false; dive.currentTime = 0; mixed = Math.min(mixed, .999); dive.play().catch(() => { inside = true; }); };
