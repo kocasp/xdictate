@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>xdictate. Dyktowanie opisów radiologicznych po polsku</title>
+<meta name="description" content="Patrz na zdjęcie, nie na klawiaturę. Darmowy program, który zamienia mowę w opis badania. Po polsku.">
+<meta name="theme-color" content="#05070a">
+<meta property="og:title" content="xdictate">
+<meta property="og:description" content="Patrz na zdjęcie, nie na klawiaturę. Darmowe dyktowanie opisów radiologicznych po polsku.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:url" content="https://kocasp.github.io/xdictate/">
+<meta property="og:image" content="https://kocasp.github.io/xdictate/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="film" aria-hidden="true"></canvas>
+
+<header>
+  <a class="mark" href="#start" aria-label="xdictate, początek strony"><b>x</b>dictate</a>
+  <button id="invert" type="button" aria-pressed="false">Negatyw<kbd>I</kbd></button>
+</header>
+
+<main>
+  <section id="start" data-yaw="-.12" data-dist="4.1" data-x=".40" data-y=".05" data-wl=".47,.92">
+    <div class="copy">
+      <h1><span>Patrz</span> <span>na zdjęcie,</span> <span>nie na <s>klawiaturę<svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 37C70 22 176 30 395 17C300 27 132 36 22 49C130 41 270 35 382 38"/></svg></s></span></h1>
+      <p>xdictate zamienia Twoją mowę w&nbsp;opis badania. Po polsku i&nbsp;za darmo.</p>
+      <a class="go" href="#pobierz">Pobierz</a>
+    </div>
+  </section>
+
+  <section id="mowa" data-yaw=".55" data-dist="2.5" data-x="0" data-y=".22" data-wl=".80,1.25">
+    <div class="wide">
+      <h2 class="small">Mówisz po swojemu. Zapisuje jak w opisie.</h2>
+      <p id="said" aria-hidden="true"></p>
+      <p class="sr">Na przykład „guzek wielkości siedem na dziewięć milimetrów” zapisze jako „guzek wielkości 7 x 9 mm”.</p>
+    </div>
+  </section>
+
+  <section id="kursor" class="right" data-yaw="-.62" data-dist="3.3" data-x="-.42" data-y=".1" data-wl=".50,.92">
+    <div class="copy">
+      <h2>Pisze tam, gdzie masz kursor<i class="caret"></i></h2>
+      <p>W systemie szpitalnym, w Wordzie, w mailu. Jeden skrót klawiszowy, mówisz, sprawdzasz i&nbsp;wstawiasz.</p>
+    </div>
+  </section>
+
+  <section id="offline" data-yaw="-1.5708" data-dist="3.9" data-x=".40" data-y=".05" data-wl=".52,.95">
+    <div class="copy">
+      <h2>Działa też bez internetu</h2>
+      <p>W trybie offline mowę rozpoznaje Twój komputer. Nagranie nigdzie z&nbsp;niego nie wychodzi.</p>
+    </div>
+  </section>
+
+  <section id="glos" class="right" data-yaw="0" data-dist="3.3" data-x="-.50" data-y=".16" data-wl=".45,.86">
+    <div class="copy">
+      <h2>Powiedz „aaa”</h2>
+      <p>Żebra na tym zdjęciu poruszy Twój głos. Dźwięk zostaje w&nbsp;przeglądarce.</p>
+      <button id="mic" class="go" type="button">Włącz mikrofon</button>
+      <p id="micnote" role="status"></p>
+    </div>
+  </section>
+
+  <section id="pobierz" data-yaw="3.1416" data-dist="4.6" data-x="0" data-y="-.02" data-wl=".72,1.15">
+    <div class="wide end">
+      <h2 class="huge">Za darmo</h2>
+      <p id="release">Pierwsza wersja na macOS i&nbsp;Windows jeszcze się wywołuje. Gdy będzie gotowa, pobierzesz ją tutaj.</p>
+      <a id="download" class="go" href="https://github.com/kocasp/xdictate">Obserwuj na GitHubie</a>
+    </div>
+    <footer>xdictate to edytor tekstu sterowany głosem, nie wyrób medyczny. Przeczytaj opis, zanim go zatwierdzisz.</footer>
+  </section>
+</main>
+
+<output id="wl" aria-hidden="true"></output>
+<script src="xray.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
