@@ -162,7 +162,7 @@
     for (const a of ['yaw', 'pitch', 'dist', 'x', 'y']) cur[a] += (X.view[a] - cur[a]) * k;
     cur.inv += (X.inv - cur.inv) * (1 - Math.exp(-dt * 9)); cur.w0 += (X.window[0] - cur.w0) * k * 2; cur.w1 += (X.window[1] - cur.w1) * k * 2;
     acc += dt; while (acc > .045) { acc -= .045; for (let i = 11; i > 0; i--) lv[i] = lv[i - 1] * .985; lv[0] = X.level; } // sound travels down the ribs
-    const sv = [cur.yaw, cur.pitch]; if (!X.still) { cur.yaw += X.mouse[0] * .16 + Math.sin(t * .23) * .035; cur.pitch += X.mouse[1] * .07; }
+    const sv = [cur.yaw, cur.pitch]; if (!X.still) { cur.yaw += Math.sin(t * .3) * .06; }
     resize(); const { m, eye } = camera(); [cur.yaw, cur.pitch] = sv;
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     gl.useProgram(soft.p); gl.uniformMatrix4fv(soft.u.m, false, m); gl.uniform3fv(soft.u.eye, eye); gl.bindVertexArray(vSoft);
