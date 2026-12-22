@@ -14,8 +14,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 header { display: flex; justify-content: space-between; align-items: center; padding: 24px 0; }
 .mark { font-size: 22px; font-weight: 650; font-stretch: 90%; }
 .mark b { font-weight: 900; font-stretch: 140%; color: var(--pencil); }
-#invert { display: flex; gap: 10px; align-items: center; padding: 8px 0; font-size: 15px; color: var(--soft); }
-#invert:hover { color: var(--light); }
+#invert { display: flex; gap: 10px; align-items: center; padding: 8px 0; font-size: 15px; font-weight: 550; text-shadow: 0 0 12px var(--film), 0 0 4px var(--film); }
+#invert:hover { color: var(--pencil); }
 kbd { font: inherit; border: 1px solid currentColor; border-radius: 3px; min-width: 22px; line-height: 20px; text-align: center; }
 
 main { align-self: center; width: min(100%, 560px); padding: 12px 0; }
