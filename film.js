@@ -1,7 +1,7 @@
 // The film is a real chest: X-rays computed from an anonymous, openly licensed CT (video/README.md), so nothing in it is
 // invented. It opens among the vessels of the lung (video/dive.mp4), leaves between the ribs and then turns for as long as
 // the page is open (video/beat.mp4, which ends where it begins).
-// The picture is a liquid: the pointer stirs it (a small fluid simulation) and it settles again. The dictated words make the vessels glow. It goes dark, and rests, when the page is scrolled to the tour.
+// The picture is a liquid: the pointer stirs it (a small fluid simulation) and it settles again. The dictated words make the vessels glow. Further down the page it moves behind the text and the program, and stays there, dimmed.
 (() => {
   const canvas = document.getElementById('film'), gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
   const X = window.XRay = { level: 0, mouse: [.35, -.1], still: matchMedia('(prefers-reduced-motion: reduce)').matches };
@@ -45,17 +45,17 @@
 
   // ---------- the picture ----------
   const { p, u } = program(`
-    uniform sampler2D a, b, off; uniform vec4 box; uniform vec2 size; uniform float mixed, time, show, loud, low; out vec4 o;
+    uniform sampler2D a, b, off; uniform vec4 box; uniform vec2 size; uniform float mixed, time, show, loud, low, away; out vec4 o;
     float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
     vec3 pic(vec2 u){ u=clamp(u,.001,.999); return mix(texture(a,u).rgb,texture(b,u).rgb,mixed); }
     float grey(vec3 c){ return dot(c,vec3(.25,.6,.15)); }
     vec3 look(vec2 g, float lift, float grain){
       vec2 u=(g-box.xy)/box.zw, t=vec2(4.5)/box.zw;
-      float inside=smoothstep(-.001,.04,u.x)*step(u.x,1.)*step(0.,u.y)*(1.-smoothstep(low,1.,u.y));
+      float inside=smoothstep(-.001,.04,u.x)*(1.-smoothstep(1.-.08*away-.0001,1.,u.x))*step(0.,u.y)*(1.-smoothstep(low,1.,u.y));
       vec3 c=pic(u); float v=grey(c), soft=(grey(pic(u+t*vec2(1,0)))+grey(pic(u-t*vec2(1,0)))+grey(pic(u+t*vec2(0,1)))+grey(pic(u-t*vec2(0,1))))*.25;
       float amber=smoothstep(.05,.30,c.r-c.b)*inside;               // the vessels, tinted in the film
       float x=(max(v-.02,0.)+(v-soft)*(.35+lift))*inside*(1.+lift*.45);
-      x=1.-exp(-2.1*x); x*=mix(.45,1.,smoothstep(.30,.48,g.x/size.x+step(low,.99)));     // whatever passes behind the text stays dim
+      x=1.-exp(-2.1*x); x*=mix(mix(.45,1.,smoothstep(.30,.48,g.x/size.x+step(low,.99))),1.,away);     // whatever passes behind the text stays dim
       x*=smoothstep(show,show-.18,g.y/size.y); x=clamp(x+grain,0.,1.);
       float n=x;
       vec3 q=mix(vec3(.0157,.0314,.043),vec3(.36,.47,.53),smoothstep(0.,.52,n)); q=mix(q,vec3(.94,.975,.99),smoothstep(.40,.98,n));
@@ -88,10 +88,10 @@
     dive.onended = () => { inside = true; beat.play().catch(() => {}); };
   }
 
-  let last = performance.now(), loud = 0; const at = [0, 0];
+  let last = performance.now(), loud = 0, gone = -1; const at = [0, 0];
   function frame(now) {
     requestAnimationFrame(frame); if (document.hidden || !ready) return;
-    const away = Math.min(1, scrollY / innerHeight * 1.25); canvas.style.opacity = 1 - away; if (away === 1) { last = now; return; } // nothing to see: rest
+    const s = Math.min(1, scrollY / innerHeight), away = s * s * (3 - 2 * s); if (away !== gone) { gone = away; canvas.style.opacity = 1 - .56 * away; document.body.style.setProperty('--away', away); }
     const dt = Math.min(.05, (now - last) / 1000), t = (now - t0) / 1000; last = now; const ease = (k) => 1 - Math.exp(-dt * k);
     const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(innerWidth * d), h = Math.round(innerHeight * d); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
     if (moving) {
@@ -102,9 +102,9 @@
     loud += (Math.min(1, X.level * 1.15) - loud) * ease(14);
     const to = X.touched ? X.mouse : [0, 0]; for (const i of [0, 1]) at[i] += (to[i] - at[i]) * ease(4);
     if (fluid) fluid(Math.max(dt, .004), w, h, X.touched && [(X.mouse[0] + 1) / 2, (1 - X.mouse[1]) / 2]); gl.useProgram(p);
-    const phone = innerWidth <= 760, z = 1.05 + loud * .006, bh = phone ? h * .43 : Math.max(h, w * 9 / 16) * z, bw = bh * 16 / 9, lx = X.still ? 0 : -at[0] * w * .014, ly = X.still ? 0 : -at[1] * h * .014;
-    const x = phone ? w * 1.02 - bw : w - bw + (bw - w) * .5 * (bw < w * 1.2 ? 1 : 0), y = phone ? 0 : (h - bh) * .5;
-    gl.uniform4f(u.box, x + lx, y + ly, bw, bh); gl.uniform2f(u.size, w, h); gl.uniform1f(u.low, phone ? .66 : .9999);
+    const phone = innerWidth <= 760, z = 1.05 + loud * .006, bh = phone ? h * (.43 + .57 * away) : Math.max(h, w * 9 / 16) * z, bw = bh * 16 / 9, lx = X.still ? 0 : -at[0] * w * .014, ly = X.still ? 0 : -at[1] * h * .014;
+    const x = phone ? w * 1.02 - bw + (bw * .26 - w * .52) * away : w - bw + (bw - w) * .5 * (bw < w * 1.2 ? 1 : 0) - w * .2 * away, y = phone ? 0 : (h - bh) * .5;
+    gl.uniform4f(u.box, x + lx, y + ly, bw, bh); gl.uniform2f(u.size, w, h); gl.uniform1f(u.low, phone ? .66 + .3399 * away : .9999); gl.uniform1f(u.away, away);
     gl.uniform1f(u.mixed, mixed); gl.uniform1f(u.time, X.still ? 0 : t); gl.uniform1f(u.loud, loud); gl.uniform1f(u.show, X.still ? 1.3 : Math.min(1.3, t * 1.4)); 
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

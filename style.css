@@ -120,7 +120,7 @@ kbd.down { transform: translateY(3px); box-shadow: 0 0 0 transparent; background
 
 @media (max-height: 740px) and (min-width: 761px) { .pill { margin-top: 22px; } ul, .get { margin-top: 20px; } h1 { font-size: clamp(34px, 3.8vw, 50px); } }
 @media (max-width: 760px) {
-  body::before { content: ""; position: fixed; z-index: -1; inset: 0; background: linear-gradient(rgb(var(--shade) / 0) 24%, rgb(var(--shade) / .80) 40%, rgb(var(--shade) / .93) 60%); }
+  body::before { content: ""; opacity: calc(1 - .85 * var(--away, 0)); position: fixed; z-index: -1; inset: 0; background: linear-gradient(rgb(var(--shade) / 0) 24%, rgb(var(--shade) / .80) 40%, rgb(var(--shade) / .93) 60%); }
   header { height: 70px; } main { min-height: calc(100svh - 70px); padding-bottom: 28px; justify-content: flex-end; }
   #tour { display: flex; flex-direction: column-reverse; gap: 0; } .stage { height: 60vh; height: 60svh; top: 0; z-index: 2; background: linear-gradient(var(--bg) 94%, transparent); font-size: 12.5px; padding-top: 12px; } .set { height: calc(60svh - 40px); }
   article { min-height: 70svh; justify-content: flex-start; padding-top: 14px; } article:last-child { min-height: 46svh; } article p { font-size: 16px; margin-top: 10px; } .keys { display: none; }
