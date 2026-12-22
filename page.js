@@ -1,25 +1,17 @@
 (() => {
   // Set this to the installer page when the first version is out; the button and the text change by themselves.
   const DOWNLOAD = '';
-  const $ = (s) => document.querySelector(s), root = document.documentElement, X = window.XRay || { view: {}, window: [], mouse: [0, 0], still: true, level: 0 };
+  const $ = (s) => document.querySelector(s), root = document.documentElement, X = window.XRay || { mouse: [0, 0], still: true, level: 0 };
   if (DOWNLOAD) { $('#download').href = DOWNLOAD; $('#download').textContent = 'Pobierz xdictate'; $('#release').textContent = 'macOS i Windows'; }
 
-  // ---------- the pointer and the wheel turn the patient ----------
-  let turn = 0;
-  function place() {
-    const phone = innerWidth <= 760, narrow = Math.max(1, 1.45 / (innerWidth / innerHeight));
-    Object.assign(X.view, { yaw: turn + X.mouse[0] * (X.still ? 0 : .75), pitch: X.mouse[1] * (X.still ? 0 : .16), dist: phone ? 7 : 3.7 * Math.min(1.35, narrow), x: phone ? 0 : .42, y: phone ? -.95 : .06 });
-  }
-  X.window[0] = .50; X.window[1] = 1.0;
-  addEventListener('pointermove', (e) => { X.mouse = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; place(); }, { passive: true });
-  addEventListener('wheel', (e) => { if (e.ctrlKey || document.documentElement.scrollHeight > innerHeight + 2) return; turn += e.deltaY * .0016; place(); }, { passive: true });
-  addEventListener('resize', place); place();
+  // ---------- the pointer is the X-ray beam ----------
+  addEventListener('pointermove', (e) => { X.mouse = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; X.touched = true; }, { passive: true });
 
   const negative = () => { const on = root.classList.toggle('neg'); X.inv = on ? 1 : 0; $('#invert').setAttribute('aria-pressed', on); };
   $('#invert').addEventListener('click', negative);
   addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'i' && !e.metaKey && !e.ctrlKey && !e.altKey) negative(); });
 
-  // ---------- dictation: the current word widens, its sound runs down the ribs ----------
+  // ---------- dictation: the jaw follows ----------
   // Every pair is what the program really writes for these words.
   const LINES = [
     ['guzek wielkości', 'siedem na dziewięć milimetrów', '7 x 9 mm'],
@@ -53,7 +45,7 @@
     if (mic) return stop();
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true }), ctx = new AudioContext(), an = ctx.createAnalyser(); an.fftSize = 1024;
-      ctx.createMediaStreamSource(stream).connect(an); mic = { stream, ctx, an, buf: new Float32Array(an.fftSize) }; note.textContent = 'Mów, żebra poruszają się w rytm Twojego głosu. Dźwięk zostaje w przeglądarce.'; btn.setAttribute('aria-pressed', 'true');
+      ctx.createMediaStreamSource(stream).connect(an); mic = { stream, ctx, an, buf: new Float32Array(an.fftSize) }; note.textContent = 'Mów, a czaszka powtórzy ruch ust. Dźwięk zostaje w przeglądarce.'; btn.setAttribute('aria-pressed', 'true');
     } catch { note.textContent = 'Przeglądarka nie dała dostępu do mikrofonu. Możesz go włączyć przy adresie strony.'; }
   });
 

@@ -2,7 +2,7 @@
 
 Strona programu do dyktowania opisów radiologicznych po polsku: https://kocasp.github.io/xdictate/
 
-Bez bibliotek i bez budowania. `xray.js` liczy prześwietlenie w WebGL2 (każda powierzchnia dodaje długość drogi promienia w jej wnętrzu), `page.js` steruje stroną.
+Bez bibliotek i bez budowania. `film.js` rysuje prześwietlenie w WebGL2: jeden obraz (`img/skull.webp`, wygenerowany w Nano Banana 3, nie jest zdjęciem pacjenta) na siatce, w której żuchwa obraca się wokół stawu tak mocno, jak głośny jest głos (`img/jaw.webp` mówi, które punkty się ruszają). `page.js` steruje resztą.
 
 Gdy będzie instalator, wpisz jego adres w `DOWNLOAD` na początku `page.js`.
 
