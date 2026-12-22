@@ -1,6 +1,7 @@
-// The film: a flight in between the ribs (video/dive.mp4), then the beating heart for as long as the page is open
-// (video/beat.mp4, whose last frame is its first). Both were generated; nobody's scan is shown.
-// The picture is a liquid: the pointer stirs it (a small fluid simulation) and it settles again. The voice makes the contrast agent glow, the wheel flies back out and in again.
+// The film is a real chest: X-rays computed from an anonymous, openly licensed CT (video/README.md), so nothing in it is
+// invented. It opens among the vessels of the lung (video/dive.mp4), leaves between the ribs and then turns for as long as
+// the page is open (video/beat.mp4, which ends where it begins).
+// The picture is a liquid: the pointer stirs it (a small fluid simulation) and it settles again. The voice makes the vessels glow, the wheel flies back out and in again.
 (() => {
   const canvas = document.getElementById('film'), gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
   const X = window.XRay = { level: 0, inv: 0, mouse: [.35, -.1], still: matchMedia('(prefers-reduced-motion: reduce)').matches };
@@ -50,13 +51,13 @@
       vec2 u=(g-box.xy)/box.zw, t=vec2(4.5)/box.zw;
       float inside=smoothstep(-.001,.04,u.x)*step(u.x,1.)*step(0.,u.y)*(1.-smoothstep(low,1.,u.y));
       vec3 c=pic(u); float v=grey(c), soft=(grey(pic(u+t*vec2(1,0)))+grey(pic(u-t*vec2(1,0)))+grey(pic(u+t*vec2(0,1)))+grey(pic(u-t*vec2(0,1))))*.25;
-      float amber=smoothstep(.05,.30,c.r-c.b)*inside;               // the contrast agent
+      float amber=smoothstep(.05,.30,c.r-c.b)*inside;               // the vessels, tinted in the film
       float x=(max(v-.02,0.)+(v-soft)*(.35+lift))*inside*(1.+lift*.45);
-      x*=mix(.45,1.,smoothstep(.30,.48,g.x/size.x+step(low,.99)));     // whatever passes behind the text stays dim
+      x=1.-exp(-2.1*x); x*=mix(.45,1.,smoothstep(.30,.48,g.x/size.x+step(low,.99)));     // whatever passes behind the text stays dim
       x*=smoothstep(show,show-.18,g.y/size.y); x=clamp(x+grain,0.,1.);
       float n=mix(x,1.-x*.94,inv);
-      vec3 q=mix(vec3(.012,.016,.022),vec3(.43,.475,.51),smoothstep(0.,.52,n)); q=mix(q,vec3(.965,.972,.97),smoothstep(.40,.98,n));
-      vec3 hot=mix(vec3(1.,.60,.14)*(.25+x*1.25)*(1.+loud*.9),mix(vec3(.93,.95,.93),vec3(.77,.07,.17),smoothstep(.0,.55,x*(1.+loud*.5))),inv);
+      vec3 q=mix(vec3(.0157,.0314,.043),vec3(.36,.47,.53),smoothstep(0.,.52,n)); q=mix(q,vec3(.94,.975,.99),smoothstep(.40,.98,n));
+      vec3 hot=mix(mix(vec3(.10,.27,.36),vec3(.83,.95,1.),smoothstep(.05,.75,x*(1.+loud*1.1)))*(.8+loud*.35),mix(vec3(.93,.95,.93),vec3(.03,.24,.36),smoothstep(.0,.55,x*(1.+loud*.5))),inv);
       return mix(q,hot,amber*.9); }
     void main(){
       vec2 s=gl_FragCoord.xy/size, g=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y), d=texture(off,s).xy*vec2(1.,-1.)*size.y;
@@ -70,11 +71,11 @@
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255])); return t; });
   const put = (i, src) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); };
-  const clip = (name, loop) => Object.assign(document.createElement('video'), { muted: true, playsInline: true, loop, preload: 'auto', src: `video/${name}${small}.mp4` });
+  const clip = (name, loop) => Object.assign(document.createElement('video'), { muted: true, playsInline: true, loop, preload: 'auto', src: `video/${name}${small}.mp4?2` });
 
   // The still picture is there at once, also when a browser will not play the films (data or power saving).
   let ready = false, t0 = 0, moving = false, inside = false, mixed = 0;
-  const poster = new Image(); poster.src = 'video/beat.webp';
+  const poster = new Image(); poster.src = 'video/beat.webp?2';
   poster.onload = () => { if (!moving) { put(1, poster); mixed = 1; if (X.still || failed) start(); } };
   const start = () => { if (!ready) { ready = true; t0 = performance.now(); } };
   let failed = false; const dive = clip('dive', false), beat = clip('beat', true), fail = () => { failed = true; if (!moving && poster.complete) { mixed = 1; start(); } };
@@ -94,7 +95,7 @@
     if (moving) {
       if (dive.readyState > 1 && mixed < 1) put(0, dive);
       if (inside && beat.readyState > 1 && beat.currentTime > 0) put(1, beat);
-      const goal = inside && beat.currentTime > 0 ? 1 : 0; mixed += Math.sign(goal - mixed) * Math.min(Math.abs(goal - mixed), dt * 2.6);
+      const goal = inside && beat.currentTime > 0 ? 1 : 0; mixed += Math.sign(goal - mixed) * Math.min(Math.abs(goal - mixed), dt * 30);
     }
     loud += (Math.min(1, X.level * 1.15) - loud) * ease(14); inv += (X.inv - inv) * ease(9);
     const to = X.touched ? X.mouse : [0, 0]; for (const i of [0, 1]) at[i] += (to[i] - at[i]) * ease(4);

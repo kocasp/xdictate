@@ -5,35 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>xdictate. Dyktowanie opisów radiologicznych po polsku</title>
 <meta name="description" content="Patrz na zdjęcie, nie na klawiaturę. Darmowy program, który zamienia mowę w opis badania. Po polsku.">
-<meta name="theme-color" content="#05070a">
+<meta name="theme-color" content="#04080b">
 <meta property="og:title" content="xdictate">
 <meta property="og:description" content="Patrz na zdjęcie, nie na klawiaturę. Darmowe dyktowanie opisów radiologicznych po polsku.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pl_PL">
 <meta property="og:url" content="https://kocasp.github.io/xdictate/">
-<meta property="og:image" content="https://kocasp.github.io/xdictate/og.jpg?5">
+<meta property="og:image" content="https://kocasp.github.io/xdictate/og.jpg?6">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" href="barlow-semibold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?5">
+<link rel="preload" href="montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?6">
 </head>
 <body>
 <canvas id="film" aria-hidden="true"></canvas>
 
 <header>
-  <svg class="mark" viewBox="0 0 138 12" role="img" aria-label="xdictate"><path d="M1 1l16 10M17 1l-6 3.75M7 7.25L1 11"/><path d="M23 1h9q5 0 5 5t-5 5h-9V4.6M44 1v10M65 1h-9q-5 0-5 5t5 5h9M70 1h15M77.5 4.6V11M90 11l8-10 8 10M109 1h13M115.5 4.6V11M126 1h11M126 6h11M126 11h11"/></svg>
-  <button id="invert" type="button" aria-pressed="false">Negatyw<kbd>I</kbd></button>
+  <span class="mark"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>xdictate</span>
+  <button id="invert" type="button" aria-pressed="false" aria-label="Negatyw" title="Negatyw (I)"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 1.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor"/></svg></button>
 </header>
 
 <main>
   <h1>Patrz na zdjęcie,<br>nie na klawiaturę.</h1>
   <p class="lead">Darmowy program do dyktowania opisów radiologicznych po polsku.</p>
 
-  <div class="field">
-    <button id="mic" type="button" aria-pressed="false" aria-label="Włącz mikrofon i rozświetl naczynia głosem">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.2"/></svg>
-    </button>
-    <p id="said" aria-hidden="true"></p>
+  <div class="pill">
+    <button id="mic" class="wave" type="button" aria-pressed="false" aria-label="Włącz mikrofon i zobacz falę swojego głosu"><i></i><i></i><i></i><i></i><i></i></button>
+    <div class="label"><p class="name">xdictate <span>słucha</span></p><p id="said" aria-hidden="true"></p></div>
     <p class="sr">Na przykład „guzek wielkości siedem na dziewięć milimetrów” zapisze jako „guzek wielkości 7 x 9 mm”.</p>
   </div>
   <p id="micnote" role="status"></p>
@@ -49,8 +47,8 @@
   </div>
 </main>
 
-<footer>To edytor tekstu, nie wyrób medyczny. Przeczytaj opis, zanim go zatwierdzisz.</footer>
-<script src="film.js?5"></script>
-<script src="page.js?5"></script>
+<footer>To edytor tekstu, nie wyrób medyczny. Przeczytaj opis, zanim go zatwierdzisz. W tle prawdziwa tomografia, <a href="https://github.com/kocasp/xdictate/blob/main/video/README.md">LIDC-IDRI, CC BY 3.0</a>.</footer>
+<script src="film.js?6"></script>
+<script src="page.js?6"></script>
 </body>
 </html>

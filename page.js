@@ -11,7 +11,7 @@
   $('#invert').addEventListener('click', negative);
   addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'i' && !e.metaKey && !e.ctrlKey && !e.altKey) negative(); });
 
-  // ---------- dictation: the contrast agent glows with the voice ----------
+  // ---------- dictation: the vessels glow with the voice ----------
   // Every pair is what the program really writes for these words.
   const LINES = [
     ['guzek wielkości', 'siedem na dziewięć milimetrów', '7 x 9 mm'],
@@ -45,7 +45,7 @@
     if (mic) return stop();
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true }), ctx = new AudioContext(), an = ctx.createAnalyser(); an.fftSize = 1024;
-      ctx.createMediaStreamSource(stream).connect(an); mic = { stream, ctx, an, buf: new Float32Array(an.fftSize) }; note.textContent = 'Mów, a kontrast w naczyniach zaświeci w rytm głosu. Dźwięk zostaje w przeglądarce.'; btn.setAttribute('aria-pressed', 'true');
+      ctx.createMediaStreamSource(stream).connect(an); mic = { stream, ctx, an, buf: new Float32Array(an.fftSize) }; note.textContent = 'Mów, a naczynia rozświetlą się w rytm głosu. Dźwięk zostaje w przeglądarce.'; btn.setAttribute('aria-pressed', 'true');
     } catch { note.textContent = 'Przeglądarka nie dała dostępu do mikrofonu. Możesz go włączyć przy adresie strony.'; }
   });
 
